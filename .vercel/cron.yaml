@@ -1,9 +1,9 @@
-# Vercel Scheduled Functions Configuration
-# https://vercel.com/docs/concepts/functions/scheduled-functions
+# Vercel Scheduled Functions Configuration - Webhook Trigger
+# Uses cron expression for webhook-style polling every 30 minutes
 
-name: oil-price-scraper
+name: oil-price-scraper-webhook
 type: scheduled
-schedule: "0 22 * * *" # Runs at 22:00 UTC daily (14:00 Thailand time)
+schedule: "*/30 * * * *" # Runs every 30 minutes (Cron expression)
 timeoutSeconds: 60
 
 commands:
