@@ -1,0 +1,196 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* AEVO Commerce Light Theme Color Palette */
+  --aevo-bg: #f4f7fe;
+  --aevo-sidebar: #1e293b;
+  --aevo-sidebar-active: #2563eb;
+  --aevo-sidebar-hover: rgba(255, 255, 255, 0.08);
+  
+  --aevo-card: #ffffff;
+  --aevo-card-border: #e2e8f0;
+  --aevo-card-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  
+  --aevo-text-primary: #0f172a;
+  --aevo-text-secondary: #64748b;
+  --aevo-text-muted: #94a3b8;
+  
+  --aevo-blue: #2563eb;
+  --aevo-blue-light: #eff6ff;
+  
+  --aevo-green: #10b981;
+  --aevo-green-bg: #ecfdf5;
+  
+  --aevo-red: #f43f5e;
+  --aevo-red-bg: #fff1f2;
+
+  --aevo-amber: #f59e0b;
+  --aevo-amber-bg: #fffbeb;
+  
+  --font-sans: 'Prompt', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--aevo-bg);
+  color: var(--aevo-text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+  letter-spacing: -0.01em;
+}
+
+/* App 2-Column Grid Layout */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.main-content {
+  flex: 1;
+  background-color: var(--aevo-bg);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Aevo Commerce White Card Container */
+.aevo-card {
+  background: var(--aevo-card);
+  border: 1px solid var(--aevo-card-border);
+  border-radius: 12px;
+  box-shadow: var(--aevo-card-shadow);
+  transition: all 0.2s ease-in-out;
+}
+
+.aevo-card:hover {
+  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+}
+
+.aevo-panel {
+  background: #f8fafc;
+  border: 1px solid var(--aevo-card-border);
+  border-radius: 8px;
+}
+
+/* Typography & Mono */
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Aevo Light Buttons */
+.btn-aevo-primary {
+  background-color: var(--aevo-blue);
+  color: #ffffff;
+  font-weight: 600;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.825rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+
+.btn-aevo-primary:hover {
+  background-color: #1d4ed8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+}
+
+.btn-aevo-secondary {
+  background-color: #ffffff;
+  color: var(--aevo-text-primary);
+  border: 1px solid var(--aevo-card-border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 0.825rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.btn-aevo-secondary:hover {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0284c7;
+}
+
+/* Aevo Trend Badges */
+.aevo-badge-up {
+  background: var(--aevo-red-bg);
+  color: var(--aevo-red);
+  border: 1px solid rgba(244, 63, 94, 0.2);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.aevo-badge-down {
+  background: var(--aevo-green-bg);
+  color: var(--aevo-green);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.aevo-badge-blue {
+  background: var(--aevo-blue-light);
+  color: var(--aevo-blue);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  font-family: var(--font-mono);
+}
+
+/* Mobile Slide-over Drawer Animation */
+@keyframes slideRight {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.animate-slideRight {
+  animation: slideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Mobile Touch Optimization */
+@media (max-width: 768px) {
+  .aevo-card {
+    border-radius: 10px;
+    padding: 0.875rem !important;
+  }
+}
+
+/* Custom Clean Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

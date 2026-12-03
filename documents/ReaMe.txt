@@ -1,0 +1,20 @@
+สาเหตุและการแก้ไข (Root Cause & Fixes):
+สาเหตุหลักที่ตัวอักษรและเมนูทับกัน:
+
+ในไฟล์ JSX มีการใช้ Utility Classes (เช่น hidden md:flex, bg-slate-900, flex-col, gap-3) แต่ในระบบยังไม่มีการคอมไพล์ Tailwind CSS + PostCSS ส่งผลให้มือถือแสดงผลเป็น HTML ดิบที่ไม่ซ่อนเมนูด้านข้าง และทำให้ตัวอักษรของ Sidebar และ Header ทับซ้อนกัน
+การแก้ไข:
+
+ติดตั้งและตั้งค่า Tailwind CSS (v3.4.1), PostCSS, และ Autoprefixer
+สร้างไฟล์ tailwind.config.js และ postcss.config.js
+เพิ่ม @tailwind base; @tailwind components; @tailwind utilities; เข้าสู่ CSS หลัก
+ปรับแต่ง Header.jsx ให้ขนาดตัวอักษรและองค์ประกอบยืดหยุ่น พอดีกับหน้าจอมือถือ (390px viewport) ไม่บีบหรือแตก
+
+
+https://oil-price-nine.vercel.app
+
+npx vercel --prod --yes
+
+-- Test nofi on Vercel
+curl -X POST https://oil-price-nine.vercel.app/api/notify \
+  -H "Content-Type: application/json" \
+  -d '{"fuelName": "Gasohol 95 & Diesel B7", "priceChange": 0.50, "newPrice": 36.69}'
