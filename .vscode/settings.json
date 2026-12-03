@@ -15,6 +15,14 @@
         "/^git add -A && git status$/": {
             "approve": true,
             "matchCommandLine": true
+        },
+        "/^git commit -m \"Fix Vercel Edge runtime module imports: use nodejs20\\.x with inline config\" && git push$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^git remote -v$/": {
+            "approve": true,
+            "matchCommandLine": true
         }
     }
 }
