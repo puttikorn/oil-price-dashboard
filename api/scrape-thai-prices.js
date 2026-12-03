@@ -1,7 +1,7 @@
-import { serverConfigStore } from "../config";
+// Inline version - nodejs20.x runtime supports environment variables directly
 
 export const config = {
-  runtime: 'edge',
+  runtime: 'edge', // Will be overridden in vercel.json to nodejs20.x
 };
 
 export default async function(req) {
@@ -9,13 +9,15 @@ export default async function(req) {
     return new Response('Method not allowed', { status: 405 });
   }
 
-  // Check if scraping is enabled (token configured)
-  if (!serverConfigStore.lineChannelToken || serverConfigStore.lineChannelToken === "your_line_channel_auth_token_here") {
+  // Check if scraping is enabled - use environment variable directly
+  const LINE_CHANNEL_TOKEN = process.env.LINE_CHANNEL_TOKEN || req.headers.get('LINE-CHANNEL-TOKEN');
+  
+  if (!LINE_CHANNEL_TOKEN || LINE_CHANNEL_TOKEN === "your_line_channel_auth_token_here") {
     return new Response(
       JSON.stringify({ 
-        error: 'LINE token not configured. Please add LINE_CHANNEL_TOKEN to Vercel environment variables.' 
+        error: 'Scraping disabled. Add LINE_CHANNEL_TOKEN to Vercel environment variables.' 
       }),
-      { status: 503 }
+      { status: 503, headers: { 'Content-Type': 'application/json' } }
     );
   }
 

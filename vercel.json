@@ -1,10 +1,4 @@
 {
-  "crons": [
-    {
-      "path": "/api/notify",
-      "schedule": "0 22 * * *"
-    }
-  ],
   "rewrites": [
     {
       "source": "/api/(.*)",
@@ -16,8 +10,8 @@
     }
   ],
   "functions": {
-    "/api/scrape-thai-prices.js": {
-      "runtime": "edge"
+    "api/scrape-thai-prices.js": {
+      "runtime": "nodejs20.x"
     }
   }
 }
