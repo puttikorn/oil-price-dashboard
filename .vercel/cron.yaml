@@ -1,0 +1,13 @@
+# Vercel Scheduled Functions Configuration
+# https://vercel.com/docs/concepts/functions/scheduled-functions
+
+name: oil-price-scraper
+type: scheduled
+schedule: "0 22 * * *" # Runs at 22:00 UTC daily (14:00 Thailand time)
+timeoutSeconds: 60
+
+commands:
+  - node -e "import './api/scrape-thai-prices.js'; await scrapeThaiPrices();"
+
+# Environment variables for scheduled functions will be inherited from the project
+# Add any additional environment variables needed here in your Vercel dashboard
