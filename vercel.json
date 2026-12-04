@@ -11,7 +11,8 @@
   ],
   "functions": {
     "api/scrape-thai-prices.js": {
-      "runtime": "nodejs20.x"
+      "runtime": "nodejs20.x@1"
     }
-  }
+  },
+  "regions": ["iad1"]
 }
