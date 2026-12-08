@@ -102,9 +102,9 @@ export default function Header({
               onChange={(e) => setAutoRefreshSec(Number(e.target.value))}
               className="bg-transparent text-blue-600 font-mono focus:outline-none cursor-pointer text-xs font-bold"
             >
-              <option value={10}>10s</option>
-              <option value={30}>30s</option>
               <option value={60}>1m</option>
+              <option value={300}>5m</option>
+              <option value={1800}>30m</option>
               <option value={0}>Off</option>
             </select>
           </div>

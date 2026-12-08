@@ -56,7 +56,7 @@ export default function App() {
   // UI Control & Navigation States
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'global' | 'retail' | 'trend'
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [autoRefreshSec, setAutoRefreshSec] = useState(30); // 30s default
+  const [autoRefreshSec, setAutoRefreshSec] = useState(1800); // 30-minute default
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
