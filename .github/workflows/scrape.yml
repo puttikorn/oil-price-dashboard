@@ -1,0 +1,47 @@
+name: Hourly Fuel Price Scraper
+
+on:
+  schedule:
+    # Runs at minute 0 of every hour (UTC). Thai time = UTC+7.
+    - cron: '0 * * * *'
+  workflow_dispatch: # Allow manual trigger from Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  scrape-and-notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Restore previous price state (cache)
+        uses: actions/cache@v4
+        with:
+          path: .last-prices.json
+          key: last-prices-${{ github.run_id }}
+          restore-keys: |
+            last-prices-
+
+      - name: Run scraper and send LINE alert on price change
+        env:
+          LINE_CHANNEL_TOKEN: ${{ secrets.LINE_CHANNEL_TOKEN }}
+          LINE_RECEIVER_ID: ${{ secrets.LINE_RECEIVER_ID }}
+        run: node scripts/run-scraper.js
+
+      - name: Upload updated state (fallback if cache miss)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: last-prices
+          path: .last-prices.json
+          retention-days: 1
+          if-no-files-found: ignore

@@ -127,7 +127,7 @@ export default function App() {
     if (!retailRefreshTimerRef.current) {
       retailRefreshTimerRef.current = setInterval(() => {
         handleRefreshData();
-      }, 5 * 60 * 1000); // Refresh every 5 minutes (300,000 ms)
+      }, 60 * 60 * 1000); // Refresh every 1 hour (3,600,000 ms)
     }
 
     setTimeout(() => {
