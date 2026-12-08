@@ -121,15 +121,14 @@ export default function AlertConfigModal({ isOpen, onClose, settings, onSaveSett
 
             {formData.notifyLine && (
               <div className="space-y-2.5 pt-1">
-                <div>
-                  <label className="text-slate-500 block mb-1 font-mono text-[10px] font-medium">CHANNEL ACCESS TOKEN</label>
-                  <input
-                    type="text"
-                    placeholder="วาง Channel Access Token จาก LINE Console..."
-                    value={formData.lineChannelToken || formData.lineToken || ""}
-                    onChange={(e) => setFormData({ ...formData, lineChannelToken: e.target.value, lineToken: e.target.value })}
-                    className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono focus:outline-none focus:border-blue-600 font-bold text-xs shadow-2xs"
-                  />
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+                  <div className="flex items-center gap-2 text-emerald-700">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span className="font-bold text-[11px] font-mono">LINE CHANNEL TOKEN: CONFIGURED VIA SERVER CONFIG</span>
+                  </div>
+                  <p className="text-[10px] text-emerald-600 mt-1">
+                    Token ถูกรักษาความปลอดภัยไว้ที่ Server-side config (Environment Variable) แล้ว
+                  </p>
                 </div>
                 <div>
                   <label className="text-slate-400 block mb-1 font-mono text-[10px]">TARGET USER ID / GROUP ID (OPTIONAL)</label>
@@ -210,10 +209,11 @@ export default function AlertConfigModal({ isOpen, onClose, settings, onSaveSett
           </div>
 
           {/* Alert Instructions Banner */}
-          <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] flex items-start gap-2">
-            <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div className="p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-[11px] flex items-start gap-2">
+            <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold">การตั้งค่า LINE Channel Token:</span> วาง Channel Access Token ที่ออกให้จาก LINE Developers Console เพื่อส่ง Push/Broadcast เข้าไลน์ส่วนตัวหรือกลุ่มของคุณ
+              <span className="font-bold">LINE Channel Token:</span> ถูกรักษาความปลอดภัยไว้ที่ Server-side (Environment Variable `LINE_CHANNEL_TOKEN`) 
+              <span className="block mt-1">หากต้องการเปลี่ยน Token ให้แก้ไขที่ Vercel Dashboard → Settings → Environment Variables</span>
             </div>
           </div>
 
