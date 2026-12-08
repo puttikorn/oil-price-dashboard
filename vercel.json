@@ -8,5 +8,10 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/scrape-thai-prices.js": {
+      "runtime": "nodejs20.x"
+    }
+  }
 }

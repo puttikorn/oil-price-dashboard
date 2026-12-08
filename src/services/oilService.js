@@ -1,10 +1,9 @@
 // Oil Price Data Services, Live Server-side SQL Persistence & Mock Price Generator
-import { INITIAL_WTI_DATA, INITIAL_THAI_PRICES } from '../data/mockOilData.js';
+// ...existing code...
+const USER_LINE_TOKEN = import.meta.env?.VITE_LINE_CHANNEL_TOKEN || "your_line_channel_token_here";
 
 const STORAGE_KEY_SETTINGS = 'aevo_oil_alert_settings';
 const STORAGE_KEY_LOGS = 'aevo_oil_alert_logs';
-
-const USER_LINE_TOKEN = process.env.LINE_CHANNEL_TOKEN || "your_line_channel_token_here";
 
 const DEFAULT_SETTINGS = {
   enabled: true,
@@ -173,67 +172,88 @@ export async function fetchThaiRetailPrices() {
     }
 
     // Extract prices using DOM parsing (handle Thai language content)
+    // Kapook HTML structure (verified): <section id="brand-ptt|brand-bcp|...">
+    //   contains <li> items where:
+    //   - name: <p class="truncate text-sm font-medium text-slate-800 sm:text-base">
+    //   - price: <p class="text-xl font-bold tabular-nums tracking-tight text-slate-900 sm:text-2xl">
+    // Fuel names carry brand suffixes/prefixes (e.g. "แก๊สโซฮอล์ 95 S EVO", "เชลล์ ฟิวเซฟ แก๊สโซฮอล์ 95")
+    // so mapping uses ordered substring rules rather than exact match.
     const parser = new DOMParser();
     const doc = parser.parseFromString(finalHtml, 'text/html');
 
-    // BCP Brand section - looking for fuel price cards
-    const bcpPriceCards = doc.querySelectorAll('.post-body .flex.bg-slate-50.rounded-xl.p-4.space-y-3[data-bcp]');
-    
-    if (bcpPriceCards.length === 0) {
-      console.warn('No BCP price cards found, using fallback data');
-      return INITIAL_THAI_PRICES;
+    const sections = doc.querySelectorAll('section[id^="brand-"]');
+    if (sections.length === 0) {
+      console.error('No brand sections found on Kapook page');
+      return [];
     }
 
     const scrapedPrices = [];
 
-    for (const card of bcpPriceCards) {
-      const fuelNameEl = card.querySelector('.text-lg.font-semibold');
-      const priceEl = card.querySelector('.text-3xl.font-bold.text-blue-600');
-      
-      if (!fuelNameEl || !priceEl) continue;
+    // Ordered substring rules — first match wins. Premium/multi-word names must come
+    // before shorter generic names (e.g. "แก๊สโซฮอล์ 95 พรีเมียม" before "แก๊สโซฮอล์ 95").
+    const nameRules = [
+      { keys: ['แก๊สโซฮอล์ 99 พรีเมียม', 'แก๊สโซฮอล์ 99'], id: 'prem_g99' },
+      { keys: ['แก๊สโซฮอล์ 95 พรีเมียม', 'พรีเมียม แก๊สโซฮอล์ 95'], id: 'prem_g95' },
+      { keys: ['แก๊สโซฮอล์ 95'], id: 'g95' },
+      { keys: ['แก๊สโซฮอล์ 91'], id: 'g91' },
+      { keys: ['แก๊สโซฮอล์ E20'], id: 'e20' },
+      { keys: ['แก๊สโซฮอล์ E85'], id: 'e85' },
+      { keys: ['เบนซิน 95'], id: 'ben95' },
+      { keys: ['ไฮ พรีเมียม ดีเซล', 'ดีเซลพรีเมียม', 'วี-เพาเวอร์ ดีเซล'], id: 'prem_diesel' },
+      { keys: ['ไฮดีเซล', 'ดีเซล B7'], id: 'diesel_b7' },
+      { keys: ['ดีเซล B10'], id: 'diesel_b10' },
+      { keys: ['ดีเซล B20'], id: 'diesel_b20' }
+    ];
 
-      const fuelName = fuelNameEl.textContent?.trim() || '';
-      const rawPrice = priceEl.textContent?.trim() || '';
+    for (const section of sections) {
+      const brandId = section.id.replace('brand-', '').toUpperCase();
+      const items = section.querySelectorAll('li');
 
-      // Parse price (e.g., "36.69 บ./ลิตร" -> 36.69)
-      const priceMatch = rawPrice.match(/(\d+\.\d+)/);
-      if (!priceMatch) continue;
+      for (const item of items) {
+        const paragraphs = item.querySelectorAll('p');
+        let fuelName = '';
+        let rawPrice = '';
 
-      const price = parseFloat(priceMatch[1]);
-      
-      // Map Thai names to IDs
-      const idMap = {
-        'แก๊สโซฮอล์ 95': 'g95',
-        'แก๊สโซฮอล์ 91': 'g91',
-        'แก๊สโซฮอล์ E20': 'e20',
-        'แก๊สโซฮอล์ E85': 'e85',
-        'พรีเมียม แก๊สโซฮอล์ 95': 'prem_g95',
-        'เบนซิน 95': 'ben95',
-        'ดีเซล B7': 'diesel_b7',
-        'ดีเซล B10': 'diesel_b10',
-        'ดีเซล B20': 'diesel_b20'
-      };
+        for (const p of paragraphs) {
+          const cls = p.className || '';
+          const text = p.textContent?.trim() || '';
+          if (!fuelName && cls.includes('font-medium') && text) {
+            fuelName = text;
+          } else if (!rawPrice && cls.includes('tabular-nums') && /^\d+(\.\d+)?$/.test(text)) {
+            rawPrice = text;
+          }
+        }
 
-      const id = idMap[fuelName] || null;
-      if (!id) continue;
+        if (!fuelName || !rawPrice) continue;
 
-      // Calculate previous price (assume -0.50 for up changes or same if no change indicator)
-      const prevPrice = price; 
-      const change = 0; // Use current as previous until we detect actual change
+        const price = parseFloat(rawPrice);
+        if (Number.isNaN(price)) continue;
 
-      scrapedPrices.push({
-        id,
-        name: fuelName,
-        category: fuelName.includes('ดีเซล') ? 'diesel' : 'gasoline',
-        price,
-        prevPrice,
-        change,
-        unit: 'บาท/ลิตร',
-        popular: fuelName === 'แก๊สโซฮอล์ 95' || fuelName === 'แก๊สโซฮอล์ E20',
-        brand: 'BCP',
-        source: 'Kapook Gas Price Live Scrap',
-        lastUpdated: new Date().toISOString()
-      });
+        const rule = nameRules.find(r => r.keys.some(k => fuelName.includes(k)));
+        if (!rule) continue;
+
+        // Skip NGV (unit is บาท/กก. not บาท/ลิตร)
+        const unitEl = item.querySelector('p.text-xs');
+        const unit = unitEl?.textContent?.includes('กก') ? 'บาท/กก.' : 'บาท/ลิตร';
+        if (unit !== 'บาท/ลิตร') continue;
+
+        // Keep the first (PTT-first) occurrence of each fuel id
+        if (scrapedPrices.some(p => p.id === rule.id)) continue;
+
+        scrapedPrices.push({
+          id: rule.id,
+          name: fuelName,
+          category: fuelName.includes('ดีเซล') || rule.id.startsWith('diesel') ? 'diesel' : 'gasoline',
+          price,
+          prevPrice: price,
+          change: 0,
+          unit,
+          popular: rule.id === 'g95' || rule.id === 'e20',
+          brand: brandId,
+          source: 'Kapook Gas Price Live Scrap',
+          lastUpdated: new Date().toISOString()
+        });
+      }
     }
 
     // If we scraped any data, return it; otherwise fall back to mock data

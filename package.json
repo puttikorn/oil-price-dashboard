@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cron:scrape": "node -e \"fetch('https://oil-price.vercel.app/api/scrape-thai-prices.js').then(r => r.text()).then(async html => {console.log('Scraped prices:',html); console.log('Time:', new Date().toISOString())}).catch(e=>{console.error('Error:', e.message)})\""
   },
   "dependencies": {
     "lucide-react": "^0.344.0",

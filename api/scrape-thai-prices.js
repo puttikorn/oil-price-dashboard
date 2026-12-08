@@ -1,4 +1,8 @@
-// Node.js 20.x runtime with environment variable support
+// Inline version - nodejs20.x runtime supports environment variables directly
+
+export const config = {
+  runtime: 'edge', // Will be overridden in vercel.json to nodejs20.x
+};
 
 export default async function(req) {
   if (req.method !== 'GET') {

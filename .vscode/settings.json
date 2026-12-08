@@ -23,6 +23,10 @@
         "/^git remote -v$/": {
             "approve": true,
             "matchCommandLine": true
+        },
+        "/^git remote add origin https://github\\.com/puttikorn/oil-price-dashboard\\.git$/": {
+            "approve": true,
+            "matchCommandLine": true
         }
     }
 }

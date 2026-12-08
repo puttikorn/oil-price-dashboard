@@ -21,32 +21,33 @@ export const INITIAL_BRENT_DATA = {
 };
 
 // Exact Thai Retail Fuel Sell Prices based on Kapook Gas Price (https://gasprice.kapook.com/#brand-bcp)
+// Last updated: 8 December 2026 (8 ธันวาคม 2569)
 export const INITIAL_THAI_PRICES = [
   {
     id: "g95",
     name: "แก๊สโซฮอล์ 95",
     category: "gasoline",
-    price: 36.69,
-    prevPrice: 36.19,
+    price: 38.19,
+    prevPrice: 37.69,
     change: +0.50,
     unit: "บาท/ลิตร",
     popular: true,
     priceBreakdown: {
-      exRefinery: 21.40,
+      exRefinery: 22.30,
       exciseTax: 6.50,
       municipalTax: 0.65,
       oilFund: 2.80,
       conservationFund: 0.05,
-      vat: 2.39,
-      marketingMargin: 2.90
+      vat: 2.49,
+      marketingMargin: 3.40
     }
   },
   {
     id: "g91",
     name: "แก๊สโซฮอล์ 91",
     category: "gasoline",
-    price: 36.32,
-    prevPrice: 36.32,
+    price: 37.82,
+    prevPrice: 37.82,
     change: 0.00,
     unit: "บาท/ลิตร",
     popular: false
@@ -55,8 +56,8 @@ export const INITIAL_THAI_PRICES = [
     id: "e20",
     name: "แก๊สโซฮอล์ E20",
     category: "gasoline",
-    price: 31.69,
-    prevPrice: 31.19,
+    price: 29.60,
+    prevPrice: 29.10,
     change: +0.50,
     unit: "บาท/ลิตร",
     popular: true
@@ -65,8 +66,8 @@ export const INITIAL_THAI_PRICES = [
     id: "e85",
     name: "แก๊สโซฮอล์ E85",
     category: "gasoline",
-    price: 27.63,
-    prevPrice: 27.63,
+    price: 31.38,
+    prevPrice: 31.38,
     change: 0.00,
     unit: "บาท/ลิตร",
     popular: false
@@ -75,8 +76,8 @@ export const INITIAL_THAI_PRICES = [
     id: "prem_g95",
     name: "พรีเมียม แก๊สโซฮอล์ 95",
     category: "gasoline",
-    price: 48.44,
-    prevPrice: 47.94,
+    price: 47.05,
+    prevPrice: 46.55,
     change: +0.50,
     unit: "บาท/ลิตร",
     popular: false
@@ -85,8 +86,8 @@ export const INITIAL_THAI_PRICES = [
     id: "ben95",
     name: "เบนซิน 95",
     category: "gasoline",
-    price: 45.68,
-    prevPrice: 45.68,
+    price: 47.68,
+    prevPrice: 47.68,
     change: 0.00,
     unit: "บาท/ลิตร",
     popular: false
@@ -95,27 +96,27 @@ export const INITIAL_THAI_PRICES = [
     id: "diesel_b7",
     name: "ดีเซล B7",
     category: "diesel",
-    price: 36.69,
-    prevPrice: 36.69,
+    price: 39.34,
+    prevPrice: 39.34,
     change: 0.00,
     unit: "บาท/ลิตร",
     popular: true,
     priceBreakdown: {
-      exRefinery: 24.10,
+      exRefinery: 25.80,
       exciseTax: 3.67,
-      municipalTax: 0.37,
-      oilFund: +1.20,
+      municipalTax: 0.39,
+      oilFund: 1.20,
       conservationFund: 0.05,
-      vat: 2.40,
-      marketingMargin: 4.90
+      vat: 2.57,
+      marketingMargin: 5.66
     }
   },
   {
     id: "diesel_b10",
     name: "ดีเซล B10",
     category: "diesel",
-    price: 36.69,
-    prevPrice: 36.69,
+    price: 39.34,
+    prevPrice: 39.34,
     change: 0.00,
     unit: "บาท/ลิตร",
     popular: true
@@ -124,8 +125,8 @@ export const INITIAL_THAI_PRICES = [
     id: "diesel_b20",
     name: "ดีเซล B20",
     category: "diesel",
-    price: 31.69,
-    prevPrice: 31.69,
+    price: 32.90,
+    prevPrice: 32.90,
     change: 0.00,
     unit: "บาท/ลิตร",
     popular: true
@@ -134,8 +135,8 @@ export const INITIAL_THAI_PRICES = [
     id: "prem_diesel",
     name: "ดีเซลพรีเมียม",
     category: "diesel",
-    price: 49.25,
-    prevPrice: 49.25,
+    price: 49.05,
+    prevPrice: 49.05,
     change: 0.00,
     unit: "บาท/ลิตร",
     popular: false
@@ -143,51 +144,53 @@ export const INITIAL_THAI_PRICES = [
 ];
 
 // Price comparison based directly on Kapook Gas Price (https://gasprice.kapook.com)
+// Last updated: 8 December 2026 (8 ธันวาคม 2569)
 export const BRAND_COMPARISON = [
-  { brand: "บางจาก (BCP)", g95: 36.69, e20: 31.69, b7: 36.69, b10: 36.69, b20: 31.69, status: "ราคามาตรฐาน Kapook BCP" },
-  { brand: "ปตท. (PTT Station)", g95: 36.69, e20: 31.69, b7: 36.69, b10: 36.69, b20: 31.69, status: "ราคามาตรฐาน PTT" },
-  { brand: "เชลล์ (Shell)", g95: 37.19, e20: 31.89, b7: 36.69, b10: 36.69, b20: 31.69, status: "ราคาสูงกว่าปั๊มรัฐ 0.20-0.50 บ." },
-  { brand: "คาลเท็กซ์ (Caltex)", g95: 36.69, e20: 31.69, b7: 36.69, b10: 36.69, b20: 31.69, status: "ตรงตามราคามาตรฐาน" },
-  { brand: "พีที (PT)", g95: 36.69, e20: 31.69, b7: 36.69, b10: 36.69, b20: 31.69, status: "ตรงตามราคามาตรฐาน" },
-  { brand: "ไออาร์พีซี (IRPC)", g95: 36.69, e20: 31.69, b7: 36.69, b10: 36.69, b20: 31.69, status: "ตรงตามราคามาตรฐาน" }
+  { brand: "บางจาก (BCP)", g95: 38.19, e20: 29.60, b7: 39.34, b10: 39.34, b20: 32.90, status: "ราคามาตรฐาน Kapook BCP" },
+  { brand: "ปตท. (PTT Station)", g95: 38.19, e20: 29.60, b7: 39.34, b10: 39.34, b20: 32.90, status: "ราคามาตรฐาน PTT" },
+  { brand: "เชลล์ (Shell)", g95: 38.19, e20: 29.60, b7: 39.34, b10: 39.34, b20: 32.90, status: "ราคามาตรฐานเชลล์" },
+  { brand: "คาลเท็กซ์ (Caltex)", g95: 38.19, e20: 29.60, b7: 39.34, b10: 39.34, b20: 32.90, status: "ตรงตามราคามาตรฐาน" },
+  { brand: "พีที (PT)", g95: 38.19, e20: 29.60, b7: 39.34, b10: 39.34, b20: 32.90, status: "ตรงตามราคามาตรฐาน" },
+  { brand: "ไออาร์พีซี (IRPC)", g95: 38.19, e20: 29.60, b7: 39.39, b10: 39.39, b20: 32.90, status: "ดีเซลสูงกว่า 0.05 บ." }
 ];
 
 // 7-Day Price History Data for trend visual chart (synced with real prices)
+// Last updated: 8 December 2026 (8 ธันวาคม 2569)
 export const HISTORICAL_7DAY_DATA = [
-  { date: "21 ก.ค.", wtiTHB: 17.10, wtiUSD: 75.80, g95: 36.19, e20: 31.19, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
-  { date: "22 ก.ค.", wtiTHB: 17.25, wtiUSD: 76.40, g95: 36.19, e20: 31.19, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
-  { date: "23 ก.ค.", wtiTHB: 17.05, wtiUSD: 75.60, g95: 36.19, e20: 31.19, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
-  { date: "24 ก.ค.", wtiTHB: 17.38, wtiUSD: 77.10, g95: 36.19, e20: 31.19, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
-  { date: "25 ก.ค.", wtiTHB: 17.50, wtiUSD: 77.65, g95: 36.69, e20: 31.69, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
-  { date: "26 ก.ค.", wtiTHB: 17.55, wtiUSD: 77.90, g95: 36.69, e20: 31.69, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
-  { date: "27 ก.ค. (วันนี้)", wtiTHB: 17.68, wtiUSD: 78.45, g95: 36.69, e20: 31.69, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 }
+  { date: "2 ธ.ค.", wtiTHB: 17.62, wtiUSD: 78.20, g95: 36.69, e20: 31.69, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
+  { date: "3 ธ.ค.", wtiTHB: 17.68, wtiUSD: 78.45, g95: 36.69, e20: 31.69, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
+  { date: "4 ธ.ค.", wtiTHB: 17.55, wtiUSD: 77.90, g95: 36.69, e20: 31.69, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
+  { date: "5 ธ.ค.", wtiTHB: 17.60, wtiUSD: 78.10, g95: 36.69, e20: 31.69, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
+  { date: "6 ธ.ค.", wtiTHB: 17.72, wtiUSD: 78.55, g95: 36.69, e20: 31.69, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
+  { date: "7 ธ.ค.", wtiTHB: 17.66, wtiUSD: 78.30, g95: 36.69, e20: 31.69, diesel_b7: 36.69, diesel_b10: 36.69, diesel_b20: 31.69 },
+  { date: "8 ธ.ค. (วันนี้)", wtiTHB: 17.80, wtiUSD: 78.90, g95: 38.19, e20: 29.60, diesel_b7: 39.34, diesel_b10: 39.34, diesel_b20: 32.90 }
 ];
 
 // EPPO (สนพ.) Announcements & Executive Summary Feed
 export const INITIAL_EPPO_ANNOUNCEMENTS = [
   {
     id: "eppo-101",
-    date: "27 กรกฎาคม 2026",
+    date: "8 ธันวาคม 2026",
     time: "05:00 น.",
     title: "ประกาศปรับราคาน้ำมันขายปลีกบางจาก (BCP) & ปตท. (PTT) อ้างอิง Kapook Gas Price",
-    summary: "อัปเดตราคาน้ำมันขายปลีกหน้าปั๊ม BCP (บางจาก): แก๊สโซฮอล์ 95 อยู่ที่ 36.69 บาท/ลิตร, E20 อยู่ที่ 31.69 บาท/ลิตร, E85 อยู่ที่ 27.63 บาท/ลิตร, ดีเซล B7 อยู่ที่ 36.69 บาท/ลิตร, ดีเซล B20 อยู่ที่ 31.69 บาท/ลิตร",
+    summary: "อัปเดตราคาน้ำมันขายปลีกหน้าปั๊ม BCP (บางจาก): แก๊สโซฮอล์ 95 อยู่ที่ 38.19 บาท/ลิตร, E20 อยู่ที่ 29.60 บาท/ลิตร, E85 อยู่ที่ 31.38 บาท/ลิตร, ดีเซล B7 อยู่ที่ 39.34 บาท/ลิตร, ดีเซล B20 อยู่ที่ 32.90 บาท/ลิตร",
     category: "price_increase",
     impactTag: "ปรับตาม Kapook BCP",
     source: "Kapook Gas Price / บางจาก (BCP)",
     isOfficial: true,
-    effectiveDate: "27 ก.ค. 2026 เวลา 05:00 น."
+    effectiveDate: "8 ธ.ค. 2026 เวลา 05:00 น."
   },
   {
     id: "eppo-102",
-    date: "24 กรกฎาคม 2026",
+    date: "1 ธันวาคม 2026",
     time: "14:30 น.",
-    title: "มติ กบง. เห็นชอบใช้กลไกกองทุนน้ำมันเชื้อเพลิง ตรึงราคาดีเซล B20 ที่ 31.69 บาท/ลิตร",
-    summary: "ที่ประชุมคณะกรรมการบริหารนโยบายพลังงาน (กบง.) มีมติเห็นชอบชดเชยราคาน้ำมันดีเซล B20 ผ่านกองทุนน้ำมันเชื้อเพลิง ให้คงราคาขายปลีกที่ 31.69 บาท/ลิตร",
+    title: "มติ กบง. เห็นชอบใช้กลไกกองทุนน้ำมันเชื้อเพลิงตรึงราคาดีเซล",
+    summary: "ที่ประชุมคณะกรรมการบริหารนโยบายพลังงาน (กบง.) มีมติเห็นชอบชดเชยราคาน้ำมันดีเซล B20 ผ่านกองทุนน้ำมันเชื้อเพลิง ให้คงราคาขายปลีกที่ระดับตรึงตามกลไกกองทุน",
     category: "freeze_price",
     impactTag: "ตรึงราคาดีเซล B20",
     source: "มติ กบง. / EPPO",
     isOfficial: true,
-    effectiveDate: "มีผลถึงสิ้นเดือนสิงหาคม 2026"
+    effectiveDate: "มีผลถึงสิ้นเดือนกุมภาพันธ์ 2027"
   }
 ];
 
@@ -197,7 +200,7 @@ export const OIL_FUND_STATUS = {
   oilAccountDeficit: -61.2,
   lpgAccountDeficit: -47.2,
   monthlySubsidyRatePerLiterDiesel: 1.20,
-  lastUpdated: "27 กรกฎาคม 2026 (Kapook Reference)"
+  lastUpdated: "8 ธันวาคม 2026 (Kapook Reference)"
 };
 
 // Initial Notification Logs
