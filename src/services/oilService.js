@@ -1,5 +1,6 @@
 // Oil Price Data Services, Live Server-side SQL Persistence & Mock Price Generator
-// ...existing code...
+import { INITIAL_THAI_PRICES } from '../data/mockOilData.js';
+
 const USER_LINE_TOKEN = import.meta.env?.VITE_LINE_CHANNEL_TOKEN || "your_line_channel_token_here";
 
 const STORAGE_KEY_SETTINGS = 'aevo_oil_alert_settings';
