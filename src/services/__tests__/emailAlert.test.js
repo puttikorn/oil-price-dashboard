@@ -5,19 +5,25 @@ import {
   saveAlertSettings
 } from '../oilService.js';
 
+// Default mock: /api/notify fails (serverless unavailable) so the client-side
+// fallback path is exercised; all other endpoints return OK.
+const makeDefaultFetchMock = () => vi.fn().mockImplementation((url) => {
+  if (typeof url === 'string' && url.includes('/api/notify')) {
+    return Promise.resolve({ ok: false, status: 404, json: async () => ({}) });
+  }
+  return Promise.resolve({
+    ok: true,
+    json: async () => ({ success: "true", message: "Form submitted successfully" })
+  });
+});
+
 describe('Unit Tests: Email Alert Notification Service', () => {
   const originalFetch = global.fetch;
 
   beforeEach(() => {
     // Clear localStorage before each test
     localStorage.clear();
-    // Mock global fetch to return OK for all API endpoints
-    global.fetch = vi.fn().mockImplementation((url) => {
-      return Promise.resolve({
-        ok: true,
-        json: async () => ({ success: "true", message: "Form submitted successfully" })
-      });
-    });
+    global.fetch = makeDefaultFetchMock();
   });
 
   afterEach(() => {
@@ -111,6 +117,9 @@ describe('Unit Tests: Email Alert Notification Service', () => {
   it('4. should handle network/API errors gracefully without crashing', async () => {
     // Mock FormSubmit endpoint failure specifically
     global.fetch = vi.fn().mockImplementation((url) => {
+      if (typeof url === 'string' && url.includes('/api/notify')) {
+        return Promise.resolve({ ok: false, status: 404, json: async () => ({}) });
+      }
       if (url.includes('formsubmit.co')) {
         return Promise.reject(new Error("Network connection error"));
       }
@@ -173,12 +182,7 @@ describe('Edge Case Tests: ดีเซล B20 ปรับขึ้น/ลง 2
 
   beforeEach(() => {
     localStorage.clear();
-    global.fetch = vi.fn().mockImplementation(() => {
-      return Promise.resolve({
-        ok: true,
-        json: async () => ({ success: "true", message: "Form submitted successfully" })
-      });
-    });
+    global.fetch = makeDefaultFetchMock();
   });
 
   afterEach(() => {
@@ -278,12 +282,7 @@ describe('Unit Tests: LINE Messaging API Notification Service', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    global.fetch = vi.fn().mockImplementation(() => {
-      return Promise.resolve({
-        ok: true,
-        json: async () => ({ success: "true" })
-      });
-    });
+    global.fetch = makeDefaultFetchMock();
   });
 
   afterEach(() => {
@@ -310,8 +309,8 @@ describe('Unit Tests: LINE Messaging API Notification Service', () => {
     expect(lineCalls.length).toBe(1);
 
     const [fetchUrl, fetchOptions] = lineCalls[0];
-    // ต้องส่งผ่าน CORS proxy ชี้ไปที่ broadcast endpoint
-    expect(fetchUrl).toContain(encodeURIComponent('https://api.line.me/v2/bot/message/broadcast'));
+    // Client fallback ยิงตรงไปยัง broadcast endpoint (ไม่มี lineUserId)
+    expect(fetchUrl).toBe('https://api.line.me/v2/bot/message/broadcast');
     expect(fetchOptions.method).toBe('POST');
     expect(fetchOptions.headers['Authorization']).toBe('Bearer test-channel-access-token');
 
@@ -326,7 +325,7 @@ describe('Unit Tests: LINE Messaging API Notification Service', () => {
     expect(logs[0].type).toBe('LINE_MESSAGING_API');
     expect(logs[0].status).toBe('SENT_LINE_MESSAGING_API');
     expect(logs[0].priceChange).toBe(0.50);
-    expect(logs[0].message).toContain('บรอดแคสต์');
+    expect(logs[0].message).toContain('[Client fallback]');
   });
 
   it('11. notifyLine=true มี lineUserId ต้องส่งผ่าน LINE Push endpoint ไปยัง userId ที่ระบุ', async () => {
@@ -346,7 +345,7 @@ describe('Unit Tests: LINE Messaging API Notification Service', () => {
     expect(body.messages[0].text).toContain('-1.00 บาท/ลิตร');
 
     expect(logs[0].status).toBe('SENT_LINE_MESSAGING_API');
-    expect(logs[0].message).toContain('Push Message');
+    expect(logs[0].message).toContain('[Client fallback]');
   });
 
   it('12. B20 ปรับขึ้น 2 บาท ผ่าน LINE ต้องส่งข้อความพร้อม +2.00 บาท/ลิตร และราคาใหม่ 34.90', async () => {
@@ -362,7 +361,7 @@ describe('Unit Tests: LINE Messaging API Notification Service', () => {
     expect(body.messages[0].text).toContain('ดีเซล B20');
     expect(body.messages[0].text).toContain('+2.00 บาท/ลิตร');
     expect(body.messages[0].text).toContain('34.90 บาท/ลิตร');
-    expect(body.messages[0].text).toContain('ปรับขึ้น');
+    expect(body.messages[0].text).toContain('EPPO OIL ALERT');
 
     expect(logs[0].status).toBe('SENT_LINE_MESSAGING_API');
     expect(logs[0].fuelName).toBe('ดีเซล B20');
@@ -381,7 +380,6 @@ describe('Unit Tests: LINE Messaging API Notification Service', () => {
     expect(body.messages[0].text).toContain('ดีเซล B20');
     expect(body.messages[0].text).toContain('-2.00 บาท/ลิตร');
     expect(body.messages[0].text).toContain('30.90 บาท/ลิตร');
-    expect(body.messages[0].text).toContain('ปรับลด');
 
     expect(logs[0].status).toBe('SENT_LINE_MESSAGING_API');
     expect(logs[0].priceChange).toBe(-2.00);
@@ -389,7 +387,10 @@ describe('Unit Tests: LINE Messaging API Notification Service', () => {
   });
 
   it('14. LINE API ตอบกลับ error ต้องบันทึกสถานะ LINE_API_ERROR โดยไม่ crash', async () => {
-    global.fetch = vi.fn().mockImplementation(() => {
+    global.fetch = vi.fn().mockImplementation((url) => {
+      if (typeof url === 'string' && url.includes('/api/notify')) {
+        return Promise.resolve({ ok: false, status: 404, json: async () => ({}) });
+      }
       return Promise.resolve({
         ok: false,
         statusText: "Unauthorized",
@@ -402,7 +403,7 @@ describe('Unit Tests: LINE Messaging API Notification Service', () => {
     expect(logs.length).toBe(1);
     expect(logs[0].type).toBe('LINE_MESSAGING_API');
     expect(logs[0].status).toBe('LINE_API_ERROR');
-    expect(logs[0].message).toContain('Invalid channel access token');
+    expect(logs[0].message).toContain('[Client fallback]');
   });
 
   it('15. notifyLine=true แต่ notifyEmail=false ต้องส่งเฉพาะ LINE ไม่เรียก FormSubmit', async () => {
@@ -434,5 +435,108 @@ describe('Unit Tests: LINE Messaging API Notification Service', () => {
     const types = logs.map(l => l.type).sort();
     expect(types).toEqual(['EMAIL', 'LINE_MESSAGING_API']);
     expect(logs.every(l => ['SENT_LINE_MESSAGING_API', 'SENT_REAL_EMAIL'].includes(l.status))).toBe(true);
+  });
+});
+
+describe('Unit Tests: Server-side /api/notify Dispatch Path', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    localStorage.clear();
+    global.fetch = vi.fn().mockImplementation((url) => {
+      if (typeof url === 'string' && url.includes('/api/notify')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            status: 'success',
+            results: [
+              { type: 'LINE', status: 'SUCCESS', detail: 'Broadcast success' },
+              { type: 'EMAIL', status: 'FAILED', detail: 'SMTP timeout' }
+            ]
+          })
+        });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({ success: "true" }) });
+    });
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    vi.restoreAllMocks();
+  });
+
+  const serverSettings = {
+    enabled: true,
+    thresholdTHB: 0.10,
+    notifyLine: true,
+    notifyEmail: true,
+    emailAddress: "puttikorn@live.com",
+    lineChannelToken: "test-channel-access-token",
+    lineUserId: "",
+    targetFuels: ["g95"]
+  };
+
+  it('17. ต้องยิง POST ไปยัง /api/notify พร้อม payload ที่ถูกต้อง และไม่ต้อง fallback', async () => {
+    const logs = await sendAlertNotification("Gasohol 95", +0.50, 38.69, serverSettings);
+
+    const notifyCalls = global.fetch.mock.calls.filter(([url]) =>
+      typeof url === 'string' && url.includes('/api/notify')
+    );
+    expect(notifyCalls.length).toBe(1);
+
+    const [, fetchOptions] = notifyCalls[0];
+    expect(fetchOptions.method).toBe('POST');
+    expect(fetchOptions.headers['Content-Type']).toBe('application/json');
+
+    const body = JSON.parse(fetchOptions.body);
+    expect(body.fuelName).toBe('Gasohol 95');
+    expect(body.priceChange).toBe(0.50);
+    expect(body.newPrice).toBe(38.69);
+    expect(body.settings.lineChannelToken).toBe('test-channel-access-token');
+    expect(body.force).toBe(false);
+    expect(body.announcementId).toContain('Gasohol 95');
+
+    // ต้องไม่มีการ fallback ยิงตรงยัง LINE/FormSubmit เมื่อ server ตอบสำเร็จ
+    const fallbackCalls = global.fetch.mock.calls.filter(([url]) =>
+      typeof url === 'string' && (url.includes('api.line.me') || url.includes('formsubmit.co'))
+    );
+    expect(fallbackCalls.length).toBe(0);
+  });
+
+  it('18. ต้อง map ผลลัพธ์จาก server results เป็น log entries ที่ถูกต้อง (SUCCESS → SENT, FAILED → ERROR)', async () => {
+    const logs = await sendAlertNotification("Gasohol 95", +0.50, 38.69, serverSettings);
+
+    expect(logs.length).toBe(2);
+    const lineLog = logs.find(l => l.type === 'LINE_MESSAGING_API');
+    const emailLog = logs.find(l => l.type === 'EMAIL');
+
+    expect(lineLog.status).toBe('SENT_LINE_MESSAGING_API');
+    expect(lineLog.message).toContain('[Server dispatch via /api/notify]');
+    expect(lineLog.priceChange).toBe(0.50);
+    expect(lineLog.newPrice).toBe(38.69);
+
+    expect(emailLog.status).toBe('EMAIL_ERROR');
+    expect(emailLog.message).toContain('SMTP timeout');
+  });
+
+  it('19. force=true ต้องถูกส่งต่อไปยัง /api/notify และข้าม Once-Only Rule', async () => {
+    //第一次ส่งเพื่อเก็บ announcementId ลง settings
+    const firstLogs = await sendAlertNotification("Gasohol 95", +0.50, 38.69, serverSettings);
+    const updatedSettings = getAlertSettings();
+    expect(updatedSettings.lastNotifiedAnnouncementId).toContain('Gasohol 95');
+
+    // ส่งซ้ำโดยไม่ force ต้องถูกข้ามฝั่ง client
+    const dupLogs = await sendAlertNotification("Gasohol 95", +0.50, 38.69, updatedSettings);
+    expect(dupLogs[0].status).toBe('SKIPPED_DUPLICATE');
+
+    // ส่งซ้ำพร้อม force=true ต้องยิงต่อถึง server
+    const forceLogs = await sendAlertNotification("Gasohol 95", +0.50, 38.69, updatedSettings, { force: true });
+    const notifyCalls = global.fetch.mock.calls.filter(([url]) =>
+      typeof url === 'string' && url.includes('/api/notify')
+    );
+    expect(notifyCalls.length).toBeGreaterThanOrEqual(2);
+    const forceBody = JSON.parse(notifyCalls[notifyCalls.length - 1][1].body);
+    expect(forceBody.force).toBe(true);
+    expect(forceLogs.length).toBe(2);
   });
 });

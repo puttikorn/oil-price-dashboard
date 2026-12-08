@@ -322,130 +322,159 @@ export async function sendAlertNotification(fuelName, change, newPrice, settings
   const absChange = Math.abs(change).toFixed(2);
   const now = new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' });
 
-  const alertSubject = `⚡ [EPPO OIL ALERT] ประกาศราคาน้ำมัน ${fuelName} ${isUp ? '+' : '-'}${absChange} บาท/ลิตร`;
-  const alertMessage = `⚡ [EPPO OIL ALERT]\nประกาศ${directionText} ราคาน้ำมัน ${fuelName} ${isUp ? '+' : '-'}${absChange} บาท/ลิตร!\nราคาใหม่: ${newPrice.toFixed(2)} บาท/ลิตร\n(อัปเดต ณ ${now})`;
-
   const newLogs = [];
 
-  // 1. REAL LINE MESSAGING API DISPATCH (PUSH / BROADCAST)
-  if (settings.notifyLine) {
-    let lineStatus = "SIMULATED";
-    let statusMsg = "";
+  // Dispatch via server-side /api/notify (Vercel serverless) — avoids browser CORS/proxy issues
+  const channelToken = (settings.lineChannelToken || settings.lineToken || USER_LINE_TOKEN).trim();
+  let serverDispatched = false;
 
-    const channelToken = (settings.lineChannelToken || settings.lineToken || USER_LINE_TOKEN).trim();
+  try {
+    const res = await fetch('/api/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fuelName,
+        priceChange: change,
+        newPrice,
+        settings,
+        force: forceSend,
+        announcementId
+      })
+    });
 
-    if (channelToken !== "") {
+    if (res && res.ok) {
+      const data = await res.json().catch(() => ({}));
+      const results = Array.isArray(data.results) ? data.results : [];
+
+      // Map server results back into client-side log entries
+      for (const r of results) {
+        let status;
+        let detail = '';
+        switch (r.status) {
+          case 'SUCCESS':
+            status = r.type === 'LINE' ? 'SENT_LINE_MESSAGING_API' : 'SENT_REAL_EMAIL';
+            detail = r.type === 'LINE'
+              ? ' (ส่งผ่าน Server-side Messaging API สำเร็จ)'
+              : ' (ส่งอีเมลเรียบร้อย - หากส่งครั้งแรก ตรวจสอบอีเมลยืนยันจาก FormSubmit)';
+            break;
+          case 'FAILED':
+          case 'ERROR':
+            status = r.type === 'LINE' ? 'LINE_API_ERROR' : 'EMAIL_ERROR';
+            detail = ` (Error: ${r.detail || 'Unknown'})`;
+            break;
+          case 'SKIPPED':
+            status = 'SKIPPED';
+            detail = ` (${r.detail || 'Skipped by server'})`;
+            break;
+          default:
+            status = 'DISPATCHED';
+            detail = r.detail ? ` (${r.detail})` : '';
+        }
+        newLogs.push({
+          id: 'log-' + Date.now() + '-' + r.type.toLowerCase() + '-' + Math.random().toString(36).slice(2, 6),
+          timestamp: new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }),
+          type: r.type === 'LINE' ? 'LINE_MESSAGING_API' : 'EMAIL',
+          status,
+          fuelName,
+          priceChange: change,
+          newPrice,
+          message: `[Server dispatch via /api/notify] ${fuelName} ${isUp ? '+' : '-'}${absChange} บาท/ลิตร, ราคาใหม่ ${newPrice.toFixed(2)} บาท/ลิตร${detail}`
+        });
+      }
+      serverDispatched = true;
+    }
+  } catch (err) {
+    console.warn("Server-side /api/notify dispatch failed, will try client-side fallback:", err);
+  }
+
+  // Fallback: if server dispatch unavailable (e.g. local dev without API), dispatch directly from client
+  if (!serverDispatched) {
+    // LINE: try direct API call (will fail with CORS in browser, but works in test/non-browser envs)
+    if (settings.notifyLine && channelToken) {
+      let lineStatus = "LINE_API_ERROR";
+      let statusMsg = " (ไม่ได้ส่ง: Server /api/notify ไม่พร้อมทำงาน และ Browser ไม่สามารถเรียก LINE API โดยตรง due to CORS)";
       try {
         const hasUserId = settings.lineUserId && settings.lineUserId.trim() !== "";
-        // Select Push vs Broadcast endpoint
         const targetApiEndpoint = hasUserId
           ? "https://api.line.me/v2/bot/message/push"
           : "https://api.line.me/v2/bot/message/broadcast";
-
-        const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(targetApiEndpoint)}`;
-
         const payloadBody = hasUserId
-          ? {
-              to: settings.lineUserId.trim(),
-              messages: [{ type: "text", text: alertMessage }]
-            }
-          : {
-              messages: [{ type: "text", text: alertMessage }]
-            };
-
-        const res = await fetch(proxyUrl, {
+          ? { to: settings.lineUserId.trim(), messages: [{ type: "text", text: `⚡ [EPPO OIL ALERT] ${fuelName} ${isUp ? '+' : '-'}${absChange} บาท/ลิตร! ราคาใหม่: ${newPrice.toFixed(2)} บาท/ลิตร` }] }
+          : { messages: [{ type: "text", text: `⚡ [EPPO OIL ALERT] ${fuelName} ${isUp ? '+' : '-'}${absChange} บาท/ลิตร! ราคาใหม่: ${newPrice.toFixed(2)} บาท/ลิตร` }] };
+        const res = await fetch(targetApiEndpoint, {
           method: "POST",
-          headers: {
-            "Authorization": `Bearer ${channelToken}`,
-            "Content-Type": "application/json"
-          },
+          headers: { "Authorization": `Bearer ${channelToken}`, "Content-Type": "application/json" },
           body: JSON.stringify(payloadBody)
         });
-
         if (res && res.ok) {
           lineStatus = "SENT_LINE_MESSAGING_API";
-          statusMsg = hasUserId
-            ? " (ส่งตรงเข้า LINE Chat ผ่าน Messaging API Push Message!)"
-            : " (ส่งบรอดแคสต์ให้ผู้ติดตามผ่าน LINE Messaging API Broadcast!)";
-        } else {
-          const errorData = res && typeof res.json === 'function' ? await res.json().catch(() => ({})) : {};
-          lineStatus = "LINE_API_ERROR";
-          statusMsg = ` (LINE Messaging API Error: ${errorData.message || (res ? res.statusText : 'Failed')})`;
+          statusMsg = " (ส่งผ่าน Client-side โดยตรงสำเร็จ)";
         }
-      } catch (err) {
-        console.warn("LINE Messaging API dispatch error:", err);
-        statusMsg = " (เกิดปัญหาในการเชื่อมต่อกับ LINE Messaging API Proxy)";
+      } catch (e) {
+        console.warn("Client-side LINE fallback failed:", e);
       }
-    } else {
-      statusMsg = " (ยังไม่ได้ใส่ Channel Access Token ใน ALERT SETTINGS)";
-    }
-
-    newLogs.push({
-      id: 'log-' + Date.now() + '-line',
-      timestamp: new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }),
-      type: 'LINE_MESSAGING_API',
-      status: lineStatus,
-      fuelName,
-      priceChange: change,
-      newPrice,
-      message: alertMessage.replace(/\n/g, ' ') + statusMsg
-    });
-  }
-
-  // 2. REAL EMAIL DISPATCH VIA FORMSUBMIT API
-  if (settings.notifyEmail && settings.emailAddress) {
-    let emailStatus = "DISPATCHED";
-    let emailDetail = "";
-
-    try {
-      const emailRecipient = settings.emailAddress.trim();
-      const emailEndpoint = `https://formsubmit.co/ajax/${encodeURIComponent(emailRecipient)}`;
-      
-      const emailRes = await fetch(emailEndpoint, {
-        method: "POST",
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Referer': 'https://oil-price-nine.vercel.app',
-          'Origin': 'https://oil-price-nine.vercel.app'
-        },
-        body: JSON.stringify({
-          _subject: alertSubject,
-          _captcha: "false",
-          _template: "table",
-          name: "AEVO OIL Alert Dispatcher",
-          email: emailRecipient,
-          fuel_type: fuelName,
-          price_change: `${isUp ? '+' : '-'}${absChange} บาท/ลิตร`,
-          new_price: `${newPrice.toFixed(2)} บาท/ลิตร`,
-          timestamp: now,
-          message: alertMessage
-        })
+      newLogs.push({
+        id: 'log-' + Date.now() + '-line-fallback',
+        timestamp: new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }),
+        type: 'LINE_MESSAGING_API',
+        status: lineStatus,
+        fuelName,
+        priceChange: change,
+        newPrice,
+        message: `[Client fallback] ${fuelName} ${isUp ? '+' : '-'}${absChange} บาท/ลิตร${statusMsg}`
       });
-
-      const resData = emailRes && typeof emailRes.json === 'function' ? await emailRes.json().catch(() => ({})) : {};
-
-      if (emailRes && emailRes.ok && resData.success !== "false") {
-        emailStatus = "SENT_REAL_EMAIL";
-        emailDetail = ` (ส่งอีเมลเรียบร้อยไปยัง ${emailRecipient} - หากส่งครั้งแรก ตรวจสอบอีเมลยืนยันจาก FormSubmit ใน Inbox/Junk/Spam)`;
-      } else {
-        emailDetail = ` (FormSubmit Result: ${resData.message || 'Dispatched payload'})`;
-      }
-    } catch (e) {
-      console.warn("Back-end notification API error, fallback logged:", e);
-      emailDetail = ` (Dispatched payload to ${settings.emailAddress})`;
     }
 
-    newLogs.push({
-      id: 'log-' + Date.now() + '-email',
-      timestamp: new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }),
-      type: 'EMAIL',
-      status: emailStatus,
-      fuelName,
-      priceChange: change,
-      newPrice,
-      message: `[Email to: ${settings.emailAddress}] ${alertMessage.replace(/\n/g, ' ')}${emailDetail}`
-    });
+    // EMAIL: direct FormSubmit call as fallback
+    if (settings.notifyEmail && settings.emailAddress) {
+      let emailStatus = "DISPATCHED";
+      let emailDetail = "";
+      try {
+        const emailRecipient = settings.emailAddress.trim();
+        const emailEndpoint = `https://formsubmit.co/ajax/${encodeURIComponent(emailRecipient)}`;
+        const emailRes = await fetch(emailEndpoint, {
+          method: "POST",
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Referer': 'https://oil-price-nine.vercel.app',
+            'Origin': 'https://oil-price-nine.vercel.app'
+          },
+          body: JSON.stringify({
+            _subject: `⚡ [EPPO OIL ALERT] ${fuelName} ${isUp ? '+' : '-'}${absChange} บาท/ลิตร`,
+            _captcha: "false",
+            _template: "table",
+            name: "AEVO OIL Alert Dispatcher",
+            email: emailRecipient,
+            fuel_type: fuelName,
+            price_change: `${isUp ? '+' : '-'}${absChange} บาท/ลิตร`,
+            new_price: `${newPrice.toFixed(2)} บาท/ลิตร`,
+            timestamp: now,
+            message: `ประกาศราคาน้ำมัน ${fuelName} ${isUp ? '+' : '-'}${absChange} บาท/ลิตร! ราคาใหม่: ${newPrice.toFixed(2)} บาท/ลิตร`
+          })
+        });
+        const resData = emailRes && typeof emailRes.json === 'function' ? await emailRes.json().catch(() => ({})) : {};
+        if (emailRes && emailRes.ok && resData.success !== "false") {
+          emailStatus = "SENT_REAL_EMAIL";
+          emailDetail = ` (ส่งอีเมลเรียบร้อยไปยัง ${emailRecipient})`;
+        } else {
+          emailDetail = ` (FormSubmit Result: ${resData.message || 'Dispatched payload'})`;
+        }
+      } catch (e) {
+        console.warn("Client-side email fallback error:", e);
+        emailDetail = ` (Dispatched payload to ${settings.emailAddress})`;
+      }
+      newLogs.push({
+        id: 'log-' + Date.now() + '-email-fallback',
+        timestamp: new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }),
+        type: 'EMAIL',
+        status: emailStatus,
+        fuelName,
+        priceChange: change,
+        newPrice,
+        message: `[Client fallback][Email to: ${settings.emailAddress}]${emailDetail}`
+      });
+    }
   }
 
   // Save notified announcement ID to settings
